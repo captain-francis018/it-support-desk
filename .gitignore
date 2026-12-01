@@ -5,3 +5,6 @@
 
 # Dépendances Node.js
 node_modules/
+
+# Fichiers générés par les builds
+dist/
