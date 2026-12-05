@@ -1,12 +1,40 @@
+import { Search, Bell, ChevronDown, Menu } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 
-import { Search, Bell, ChevronDown } from 'lucide-react'
+interface HeaderProps {
 
-function Header() {
+  onMenuClick: () => void
+  searchQuery: string
+  onSearchChange: (value: string) => void
+}
+
+
+function Header({
+  onMenuClick,
+  searchQuery,
+  onSearchChange,
+}: HeaderProps) {
+
+  const location = useLocation()
+
+  const pageTitle =
+    location.pathname === '/tickets'
+      ? 'Gestion des tickets'
+      : "Vue d'ensemble"
+
   return (
     <header className="app-header">
+      <button
+        className="menu-toggle"
+        onClick={onMenuClick}
+        aria-label="Ouvrir le menu"
+      >
+        <Menu size={22} />
+      </button>
+
       <div className="header-title">
         <span>Espace de travail</span>
-        <h1>Vue d'ensemble</h1>
+        <h1>{pageTitle}</h1>
       </div>
 
       <div className="header-actions">
@@ -14,7 +42,9 @@ function Header() {
           <Search size={18} />
           <input
             type="search"
-            placeholder="Rechercher..."
+            placeholder="Rechercher un ticket..."
+            value={searchQuery}
+            onChange={(event) => onSearchChange(event.target.value)}
           />
           <kbd>⌘ K</kbd>
         </label>

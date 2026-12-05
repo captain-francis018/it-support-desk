@@ -8,18 +8,24 @@ import {
   Headset,
   LogOut,
 } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 
 const navigation = [
-  { label: "Vue d'ensemble", icon: LayoutDashboard },
-  { label: 'Tickets', icon: Ticket },
-  { label: 'Clients', icon: Users },
-  { label: 'Rapports', icon: ChartNoAxesCombined },
-  { label: 'Paramètres', icon: Settings },
+  { label: "Vue d'ensemble", icon: LayoutDashboard, path: '/' },
+  { label: 'Tickets', icon: Ticket, path: '/tickets' },
+  { label: 'Clients', icon: Users, path: '/clients' },
+  { label: 'Rapports', icon: ChartNoAxesCombined, path: '/reports' },
+  { label: 'Paramètres', icon: Settings, path: '/settings' },
 ]
 
-function Sidebar() {
+interface SidebarProps {
+  isOpen: boolean
+  onClose: () => void
+}
+
+function Sidebar({ isOpen, onClose }: SidebarProps) {
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>
       <div className="sidebar-brand">
         <div className="brand-icon">
           <Headset size={23} />
@@ -33,18 +39,21 @@ function Sidebar() {
       <div className="sidebar-section-label">MENU PRINCIPAL</div>
 
       <nav className="sidebar-navigation">
-        {navigation.map((item, index) => {
+        {navigation.map((item) => {
           const Icon = item.icon
 
           return (
-            <a
-              href="#"
+            <NavLink
+              to={item.path}
               key={item.label}
-              className={`nav-item ${index === 0 ? 'active' : ''}`}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `nav-item ${isActive ? 'active' : ''}`
+              }
             >
               <Icon size={19} />
               <span>{item.label}</span>
-            </a>
+            </NavLink>
           )
         })}
       </nav>
