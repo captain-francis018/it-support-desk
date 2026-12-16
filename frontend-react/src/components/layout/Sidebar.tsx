@@ -9,6 +9,8 @@ import {
   LogOut,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
 
 const navigation = [
   { label: "Vue d'ensemble", icon: LayoutDashboard, path: '/' },
@@ -24,6 +26,18 @@ interface SidebarProps {
 }
 
 function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+      navigate('/login')
+    } catch (error) {
+      console.error('Erreur lors de la déconnexion :', error)
+    }
+  }
+
   return (
     <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>
       <div className="sidebar-brand">
@@ -67,7 +81,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
         </div>
 
-        <button className="logout-button">
+        <button className="logout-button" onClick={handleLogout}>
           <LogOut size={18} />
           <span>Déconnexion</span>
         </button>

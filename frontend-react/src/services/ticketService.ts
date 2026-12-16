@@ -1,5 +1,6 @@
 
 import type { Ticket, TicketPriority } from '../types/ticket'
+import { getCsrfToken } from './authService'
 
 const API_BASE_URL = '/api'
 
@@ -25,11 +26,16 @@ export interface CreateTicketInput {
 export async function createTicket(
   ticket: CreateTicketInput,
 ): Promise<Ticket> {
+
+  const token = await getCsrfToken()
+
   const response = await fetch(`${API_BASE_URL}/tickets`, {
     method: 'POST',
+    credentials: 'include',
 
     headers: {
       'Content-Type': 'application/json',
+      'X-CSRF-Token': token,
     },
 
     body: JSON.stringify(ticket),

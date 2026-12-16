@@ -16,7 +16,10 @@ services:
       - itsupportdesk-net
 #backend
   it-support-desk-api:
-    image: it-support-desk-api:1.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: it-support-desk-api:1.2
     env_file:
       - ./backend/.env.docker
     depends_on:

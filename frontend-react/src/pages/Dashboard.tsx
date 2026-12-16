@@ -10,8 +10,10 @@ import {
 import { getTickets } from '../services/ticketService'
 import type { Ticket as TicketType } from '../types/ticket'
 import CreateTicketModal from '../components/tickets/CreateTicketModal'
-
+import { useAuth } from '../contexts/AuthContext'
 function Dashboard() {
+  const { user } = useAuth()
+  const isClient = user?.role === 'client'
   // Stockage des tickets reçus depuis l'API
   const [tickets, setTickets] = useState<TicketType[]>([])
 
@@ -97,7 +99,7 @@ function Dashboard() {
         <div>
           <h2>Bonjour, bienvenue !</h2>
           <p>Voici un aperçu de votre activité support informatique.</p>
-          {showCreateModal && (
+          {isClient && showCreateModal && (
             <CreateTicketModal
               onClose={() => setShowCreateModal(false)}
               onCreated={handleTicketCreated}
@@ -105,12 +107,14 @@ function Dashboard() {
           )}
         </div>
 
-        <button
-          className="primary-button"
-          onClick={() => setShowCreateModal(true)}
-        >
-          + Nouveau ticket
-        </button>
+        {isClient && (
+          <button
+            className="primary-button"
+            onClick={() => setShowCreateModal(true)}
+          >
+            + Nouveau ticket
+          </button>
+        )}
       </div>
 
       <section className="statistics-grid">

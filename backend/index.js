@@ -1,10 +1,27 @@
 const express = require("express");
 const pool = require("./db");
+const sessionMiddleware = require("./session");
 const app = express();
 const PORT = process.env.PORT || 3000;
+const authRoutes = require("./routes/auth");
+const verifyCsrfToken = require("./middleware/csrf");
+const { requireAuth, requireRole } = require("./middleware/auth");
+
 
 // Permet au serveur de lire les données JSON envoyées par le client
 app.use(express.json());
+app.use(sessionMiddleware);
+// Vérification CSRF sur les requêtes sensibles
+app.use((req, res, next) => {
+    const safeMethods = ["GET", "HEAD", "OPTIONS"];
+
+    if (safeMethods.includes(req.method)) {
+        return next();
+    }
+
+    return verifyCsrfToken(req, res, next);
+});
+app.use("/api/auth", authRoutes);
 
 
 
@@ -31,11 +48,23 @@ app.get("/api/health", async (req, res) => {
 
 
 // Consulter tous les tickets depuis PostgreSQL
-app.get("/api/tickets", async (req, res) => {
+// Consulter les tickets selon le rôle de l'utilisateur
+app.get("/api/tickets", requireAuth, async (req, res) => {
     try {
-        const result = await pool.query(
-            "SELECT * FROM tickets ORDER BY created_at DESC"
-        );
+        const user = req.session.user;
+
+        let result;
+
+        if (user.role === "client") {
+            result = await pool.query(
+                "SELECT * FROM tickets WHERE created_by = $1 ORDER BY created_at DESC",
+                [user.id]
+            );
+        } else {
+            result = await pool.query(
+                "SELECT * FROM tickets ORDER BY created_at DESC"
+            );
+        }
 
         res.status(200).json(result.rows);
 
@@ -49,7 +78,7 @@ app.get("/api/tickets", async (req, res) => {
 });
 
 // Créer un ticket dans PostgreSQL
-app.post("/api/tickets", async (req, res) => {
+app.post("/api/tickets", requireAuth, requireRole("client"), async (req, res) => {
     let { title, description, priority } = req.body;
 
     // Vérification des champs obligatoires
@@ -88,8 +117,8 @@ app.post("/api/tickets", async (req, res) => {
     const validPriorities = ["low", "medium", "high"];
 
     if (
-    typeof priority !== "string" ||
-    !validPriorities.includes(priority)
+        typeof priority !== "string" ||
+        !validPriorities.includes(priority)
     ) {
         return res.status(400).json({
             error: "La priorité doit être low, medium ou high"
@@ -98,10 +127,10 @@ app.post("/api/tickets", async (req, res) => {
 
     try {
         const result = await pool.query(
-            `INSERT INTO tickets (title, description, priority)
-             VALUES ($1, $2, $3)
-             RETURNING *`,
-            [title, description, priority]
+            `INSERT INTO tickets (title, description, priority, created_by)
+            VALUES ($1, $2, $3, $4)
+            RETURNING *`,
+            [title, description, priority, req.session.user.id]
         );
 
         res.status(201).json(result.rows[0]);
@@ -121,8 +150,14 @@ app.post("/api/tickets", async (req, res) => {
     }
 });
 
+
 // Gestion centralisée des erreurs
 app.use((error, req, res, next) => {
+    // Si une réponse a déjà été envoyée, déléguer à Express
+    if (res.headersSent) {
+        return next(error);
+    }
+
     if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
         return res.status(400).json({
             error: "Le format JSON envoyé est invalide"
@@ -131,7 +166,7 @@ app.use((error, req, res, next) => {
 
     console.error("Erreur serveur :", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
         error: "Erreur interne du serveur"
     });
 });
