@@ -4,8 +4,10 @@ const sessionMiddleware = require("./session");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const authRoutes = require("./routes/auth");
+const clientsRoutes = require("./routes/clients");
 const verifyCsrfToken = require("./middleware/csrf");
 const { requireAuth, requireRole } = require("./middleware/auth");
+const reportsRoutes = require("./routes/reports");
 
 
 // Permet au serveur de lire les données JSON envoyées par le client
@@ -22,6 +24,8 @@ app.use((req, res, next) => {
     return verifyCsrfToken(req, res, next);
 });
 app.use("/api/auth", authRoutes);
+app.use("/api/clients", clientsRoutes);
+app.use("/api/reports", reportsRoutes);
 
 
 

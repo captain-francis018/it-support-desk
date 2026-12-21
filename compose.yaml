@@ -19,7 +19,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: it-support-desk-api:1.2
+    image: it-support-desk-api:1.3.0
     env_file:
       - ./backend/.env.docker
     depends_on:
