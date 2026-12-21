@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     networks:
       - itsupportdesk-net
-#backend
+  #backend
   it-support-desk-api:
     build:
       context: .
@@ -28,9 +28,12 @@ services:
     restart: unless-stopped
     networks:
       - itsupportdesk-net
-#frontend
+  #frontend
   frontend:
-    image: it-support-desk-frontend:1.0
+    image: it-support-desk-frontend:1.1.0
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
     depends_on:
       it-support-desk-api:
         condition: service_healthy
