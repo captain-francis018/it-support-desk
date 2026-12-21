@@ -15,8 +15,18 @@ import { useAuth } from '../../contexts/AuthContext'
 const navigation = [
   { label: "Vue d'ensemble", icon: LayoutDashboard, path: '/' },
   { label: 'Tickets', icon: Ticket, path: '/tickets' },
-  { label: 'Clients', icon: Users, path: '/clients' },
-  { label: 'Rapports', icon: ChartNoAxesCombined, path: '/reports' },
+  {
+    label: 'Clients',
+    icon: Users,
+    path: '/clients',
+    allowedRoles: ['technician', 'admin'],
+  },
+  {
+  label: 'Rapports',
+  icon: ChartNoAxesCombined,
+  path: '/reports',
+  allowedRoles: ['technician', 'admin'],
+},
   { label: 'Paramètres', icon: Settings, path: '/settings' },
 ]
 
@@ -26,8 +36,12 @@ interface SidebarProps {
 }
 
 function Sidebar({ isOpen, onClose }: SidebarProps) {
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
   const navigate = useNavigate()
+  const visibleNavigation = navigation.filter(
+  (item) =>
+    !item.allowedRoles || item.allowedRoles.includes(user?.role ?? ''),
+)
 
   const handleLogout = async () => {
     try {
@@ -53,7 +67,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
       <div className="sidebar-section-label">MENU PRINCIPAL</div>
 
       <nav className="sidebar-navigation">
-        {navigation.map((item) => {
+        {visibleNavigation.map((item) => {
           const Icon = item.icon
 
           return (

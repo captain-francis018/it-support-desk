@@ -915,3 +915,83 @@
   border-color: #94a3b8;
   color: #1e293b;
 }
+
+/* ========================================
+   GESTION DES CLIENTS
+======================================== */
+
+.clients-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--muted);
+}
+
+.clients-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.clients-list {
+  width: 100%;
+  margin-top: 24px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+
+.clients-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.clients-table th {
+  padding: 15px 18px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.clients-table td {
+  padding: 17px 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.clients-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.clients-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.client-reference {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.client-date {
+  color: var(--muted) !important;
+}
+
+@media (max-width: 600px) {
+  .clients-search {
+    margin: 18px 0;
+  }
+}

@@ -1,5 +1,6 @@
 import { Search, Bell, ChevronDown, Menu } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
 
 interface HeaderProps {
 
@@ -16,6 +17,21 @@ function Header({
 }: HeaderProps) {
 
   const location = useLocation()
+
+  const { user } = useAuth()
+  const roleLabels = {
+    client: 'Client',
+    technician: 'Technicien',
+    admin: 'Administrateur',
+  }
+
+  const userInitials = user?.full_name
+    ?.split(' ')
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() ?? ''
 
   const pageTitle =
     location.pathname === '/tickets'
@@ -55,10 +71,13 @@ function Header({
         </button>
 
         <button className="profile-button">
-          <div className="avatar">AD</div>
+          <div className="avatar">{userInitials}</div>
+
           <div className="profile-info">
-            <strong>Administrateur</strong>
-            <span>Équipe informatique</span>
+            <strong>{user?.full_name ?? 'Utilisateur'}</strong>
+            <span>
+              {user ? roleLabels[user.role] : 'Non connecté'}
+            </span>
           </div>
           <ChevronDown size={16} />
         </button>

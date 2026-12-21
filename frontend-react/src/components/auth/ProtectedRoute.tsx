@@ -1,21 +1,26 @@
-
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import type { UserRole } from '../../types/user'
 
-function ProtectedRoute() {
+interface ProtectedRouteProps {
+  allowedRoles?: UserRole[]
+}
+
+function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth()
 
-  // Attendre la vérification de la session
   if (isLoading) {
     return <div>Chargement...</div>
   }
 
-  // Rediriger vers la connexion si l'utilisateur n'est pas connecté
   if (!user) {
     return <Navigate to="/login" replace />
   }
 
-  // Autoriser l'accès si l'utilisateur est connecté
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />
+  }
+
   return <Outlet />
 }
 
